@@ -39,7 +39,7 @@ WAVEFORMS = {
     0: "sine", 1: "square", 2: "triangle", 3: "arb1", 4: "arb2", 5: "arb3",
     6: "arb4", 7: "lorentz", 8: "multitone", 9: "rand noise", 10: "ECG",
     11: "trapezoid", 12: "sinc", 13: "narrow pulse", 14: "gauss noise",
-    15: "AM", 16: "FM",
+    15: "AM", 16: "FM", 17: "PRE11",
 }
 
 

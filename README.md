@@ -45,8 +45,13 @@ Notes worth knowing:
   a real oscilloscope to see what is actually coming out.
 - **The instrument accepts out-of-spec settings silently.** Asking a
   FY3200S-24M for a 30 MHz square wave gets you a 30 MHz register value and an
-  aliased signal, with no error. The page clamps to the datasheet and warns you
-  when a value is beyond spec — that protection exists only in software.
+  aliased signal, with no error. The page's controls clamp to the datasheet —
+  that protection exists only in software. A frequency above the limit is
+  lowered, and the preview shows a warning for that channel while it is shown
+  there. Out-of-range amplitude, offset and duty cycle are clamped silently, and
+  phase wraps around 360°. Amplitude and offset also share a ±10 V window, so the
+  page reduces the offset whenever `|offset| + Vpp/2` would exceed 10 V. Commands
+  typed into the raw command box in the serial console are not clamped.
 - **"Show in preview" does not mute the output.** The serial protocol has no
   output-enable command; that is the front-panel 【CH1】/【CH2】 buttons only.
 - **Push all settings** re-syncs the instrument after someone has used the front
@@ -55,12 +60,15 @@ Notes worth knowing:
 
 ## Development
 
+Requires Node.js 26 or later (see `engines` in `package.json`).
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173/feelTechFunctionGenerator/
 npm test           # protocol encoder tests - no hardware needed
-npm run typecheck
+npm run typecheck  # `npm run check` is an alias
 npm run build
+npm run preview    # serve the production build
 ```
 
 The protocol layer is deliberately split so that most of it is testable without an
@@ -68,16 +76,19 @@ instrument:
 
 | File | Role |
 |---|---|
+| `index.html` | Page shell: header controls, preview canvas, channel container and serial console. |
 | `src/main.ts` | Wiring only: DOM lookup, handlers, state ↔ serial glue. |
 | `src/state.ts` | Single source of truth for what the instrument has been told; diffed to send only changed commands. |
 | `src/device/types.ts` | Shared vocabulary: models, waveforms, settings. |
-| `src/device/fy3200s.ts` | Pure command encoding. State in, command strings out. No I/O. |
+| `src/device/fy3200s.ts` | Pure protocol layer, no I/O: link settings, USB IDs, command encoding and diffing, query commands and reply parsers, plus helpers for queue coalescing and screening raw commands. |
 | `src/device/limits.ts` | What the hardware can actually do, per model and per waveform. |
 | `src/device/serial.ts` | The only file that touches `navigator.serial`. |
 | `src/waveform.ts` | Pure waveform maths for the preview. |
 | `src/ui/scope.ts` | Canvas rendering. |
 | `src/ui/controls.ts` | Per-channel controls (slider plus numeric box) and presets. |
 | `src/ui/log.ts` | The on-page log of every byte sent and received. |
+| `src/style.css` | Stylesheet, including light and dark theme colours. |
+| `test/` | Vitest suites for the protocol, limits, waveform maths and serial queue. |
 | `tools/probe.py` | Talks to real hardware, for verifying the protocol. |
 
 ## The protocol

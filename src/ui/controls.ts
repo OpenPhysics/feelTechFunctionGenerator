@@ -329,8 +329,9 @@ export class ChannelPanel {
     waveLabel.htmlFor = this.waveform.id;
     // Each option carries the mnemonic the instrument's own display shows, so a
     // wrong code is immediately visible: pick "Triangle (TRGL)" and if the panel
-    // says anything but TRGL, the mapping is off. The codes for the basic shapes
-    // are documented but only partly verified - see docs/PROTOCOL.md.
+    // says anything but TRGL, the mapping is off. Some codes were verified on
+    // hardware; the rest are inferred or taken from documentation - see the
+    // waveform table in docs/PROTOCOL.md.
     for (const info of WAVEFORMS) {
       const option = document.createElement('option');
       option.value = String(info.code);

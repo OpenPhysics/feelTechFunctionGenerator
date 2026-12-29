@@ -214,8 +214,8 @@ square, request 30,000,000 Hz -> cf reports 30,000,000.00 Hz
 
 No clamping, no error, on any waveform. The DDS simply loads the register and
 emits an aliased signal. **Range enforcement is entirely the host's job** — that
-is what `src/device/limits.ts` is for, and why the preview warns when a setting
-is beyond spec rather than silently drawing a clean trace.
+is what `src/device/limits.ts` is for, and why the preview warns when it has had
+to lower a frequency to its limit rather than silently drawing a clean trace.
 
 ### Specifications (FY3200S manual)
 
@@ -228,6 +228,9 @@ is beyond spec rather than silently drawing a clean trace.
 | DC offset | ±10 V, 0.01 V resolution |
 | Duty cycle | 0.1 % – 99.9 % |
 | Phase | 0–359°, 1° resolution |
+
+The manual's frequency ranges start at 0 Hz. The web page enforces a floor of
+0.01 Hz (`MIN_FREQ_HZ` in `src/device/limits.ts`), one resolution step.
 
 ## Timing
 
